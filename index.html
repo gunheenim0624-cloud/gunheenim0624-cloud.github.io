@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Muse 장부 접속</title>
+    <style>
+      :root {
+        --bg: #f5f6f7;
+        --panel: #ffffff;
+        --ink: #191d21;
+        --ink-soft: #4c545c;
+        --line: #dde1e5;
+        --field: #ffffff;
+        --accent: #0e6e5c;
+        --accent-ink: #ffffff;
+        --accent-soft: #e3f2ee;
+        --danger: #b3372c;
+        --danger-soft: #fbeae8;
+        --ok: #0e6e5c;
+        --warn-bg: #fdf3e0;
+        --warn-ink: #7a5410;
+        --log-bg: #14181c;
+        --log-ink: #d7dde3;
+        --log-dim: #8b96a1;
+        --radius: 12px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f1215;
+          --panel: #171b1f;
+          --ink: #e8ecef;
+          --ink-soft: #a7b0b9;
+          --line: #2b3238;
+          --field: #101417;
+          --accent: #2ea88f;
+          --accent-ink: #06231d;
+          --accent-soft: #14332c;
+          --danger: #e08a80;
+          --danger-soft: #3a2320;
+          --ok: #2ea88f;
+          --warn-bg: #33290f;
+          --warn-ink: #e3c078;
+          --log-bg: #0a0d0f;
+          --log-ink: #d7dde3;
+          --log-dim: #77828d;
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+        font-size: 15px;
+        line-height: 1.55;
+        -webkit-text-size-adjust: 100%;
+      }
+      main {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 20px 16px 48px;
+      }
+      header.top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 6px 2px 18px;
+      }
+      h1 {
+        font-size: 22px;
+        font-weight: 700;
+        margin: 0;
+        letter-spacing: -0.01em;
+      }
+      .sub {
+        color: var(--ink-soft);
+        font-size: 13.5px;
+        margin-top: 4px;
+      }
+      .status {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 13px;
+        font-weight: 500;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        border-radius: 999px;
+        padding: 7px 12px;
+        margin-top: 2px;
+      }
+      .status .dot {
+        width: 8px; height: 8px; border-radius: 50%;
+        background: var(--ink-soft);
+      }
+      .status.on .dot { background: var(--ok); }
+      section.card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 18px;
+        margin-bottom: 14px;
+      }
+      section.card h2 {
+        font-size: 16px;
+        font-weight: 700;
+        margin: 0 0 4px;
+      }
+      section.card .desc {
+        color: var(--ink-soft);
+        font-size: 13.5px;
+        margin: 0 0 14px;
+      }
+      label.f {
+        display: block;
+        font-size: 13px;
+        font-weight: 500;
+        margin: 0 0 12px;
+      }
+      label.f span { display: block; margin-bottom: 5px; }
+      label.f .opt { color: var(--ink-soft); font-weight: 400; }
+      input[type="email"], input[type="password"], input[type="text"], textarea {
+        width: 100%;
+        min-height: 44px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--field);
+        color: var(--ink);
+        font: inherit;
+        font-size: 15px;
+        padding: 9px 11px;
+      }
+      textarea { min-height: 76px; resize: vertical; }
+      input:focus, textarea:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: 0;
+        border-color: var(--accent);
+      }
+      .grid2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 12px;
+      }
+      @media (max-width: 520px) {
+        .grid2 { grid-template-columns: 1fr; }
+      }
+      button {
+        font: inherit;
+        font-size: 14.5px;
+        font-weight: 500;
+        min-height: 44px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        color: var(--ink);
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      button:disabled { opacity: 0.55; cursor: default; }
+      button.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--accent-ink);
+        width: 100%;
+      }
+      button.ghost-danger { color: var(--danger); }
+      .row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+      .read-meta {
+        font-size: 14px;
+        margin: 12px 0 0;
+      }
+      table.rows {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+        font-size: 13.5px;
+      }
+      table.rows th, table.rows td {
+        text-align: left;
+        padding: 7px 8px;
+        border-top: 1px solid var(--line);
+        vertical-align: top;
+        word-break: break-word;
+      }
+      table.rows th {
+        color: var(--ink-soft);
+        font-weight: 500;
+        border-top: none;
+        padding-top: 0;
+      }
+      table.rows td.id, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+      .preset-group { margin-top: 16px; }
+      .preset-group:first-of-type { margin-top: 4px; }
+      .preset-group h3 {
+        font-size: 13px;
+        font-weight: 700;
+        margin: 0 0 8px;
+        color: var(--ink-soft);
+      }
+      .presets { display: flex; flex-wrap: wrap; gap: 8px; }
+      .presets button {
+        min-height: 40px;
+        padding: 7px 13px;
+        font-size: 13.5px;
+      }
+      .presets button.allow { background: var(--accent-soft); border-color: transparent; }
+      .presets button.deny { background: var(--danger-soft); border-color: transparent; }
+      .note {
+        background: var(--warn-bg);
+        color: var(--warn-ink);
+        border-radius: 8px;
+        font-size: 13px;
+        padding: 10px 12px;
+        margin: 0 0 14px;
+      }
+      #log {
+        background: var(--log-bg);
+        color: var(--log-ink);
+        border-radius: var(--radius);
+        padding: 14px 16px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12.5px;
+        line-height: 1.7;
+        max-height: 320px;
+        overflow-y: auto;
+        word-break: break-word;
+      }
+      #log .empty { color: var(--log-dim); }
+      #log .t { color: var(--log-dim); }
+      .hidden { display: none !important; }
+      .foot {
+        color: var(--ink-soft);
+        font-size: 12.5px;
+        padding: 2px 2px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="top">
+        <div>
+          <h1>장부 접속</h1>
+          <p class="sub">Muse 전용 계정으로 로그인해 읽기·넣기 운영 시험을 진행하는 화면</p>
+        </div>
+        <div class="status" id="statusChip"><span class="dot"></span><span id="statusText">로그아웃 상태</span></div>
+      </header>
+
+      <!-- 로그인 -->
+      <section class="card" id="loginCard">
+        <h2>로그인</h2>
+        <p class="desc">Muse 전용 계정의 이메일과 비밀번호를 입력해 주세요. 비밀번호는 전송 직후 칸에서 바로 지워지고, 토큰은 이 화면의 메모리에만 머뭅니다.</p>
+        <form id="loginForm" autocomplete="on">
+          <label class="f">
+            <span>이메일</span>
+            <input name="email" type="email" autocomplete="username" aria-label="이메일" required />
+          </label>
+          <label class="f">
+            <span>비밀번호</span>
+            <input name="password" type="password" autocomplete="current-password" aria-label="비밀번호" required />
+          </label>
+          <button type="submit" class="primary" id="loginBtn">로그인</button>
+        </form>
+      </section>
+
+      <!-- 로그인 후 패널 -->
+      <div id="panel" class="hidden">
+        <section class="card">
+          <h2>읽기 확인</h2>
+          <p class="desc">장부(hq_messages)의 총 건수와 최근 5건을 불러옵니다. 표에는 번호·종류·수신자·주제만 표시합니다.</p>
+          <div class="row-actions">
+            <button type="button" id="readBtn">읽기 확인</button>
+          </div>
+          <p class="read-meta hidden" id="readMeta"></p>
+          <div id="readTableWrap"></div>
+        </section>
+
+        <section class="card">
+          <h2>넣기</h2>
+          <p class="desc">muse_post로 글 한 건을 넣습니다. 허용·거절 확인은 아래 표본 버튼으로 폼을 채운 뒤 넣기 버튼을 누르면 됩니다.</p>
+          <form id="postForm">
+            <div class="grid2">
+              <label class="f">
+                <span>종류 (kind)</span>
+                <input name="kind" type="text" aria-label="종류" required />
+              </label>
+              <label class="f">
+                <span>수신자 (to_actor)</span>
+                <input name="to_actor" type="text" aria-label="수신자" required />
+              </label>
+            </div>
+            <label class="f">
+              <span>주제 (topic)</span>
+              <input name="topic" type="text" aria-label="주제" required />
+            </label>
+            <label class="f">
+              <span>본문 (body)</span>
+              <textarea name="body" aria-label="본문" required></textarea>
+            </label>
+            <div class="grid2">
+              <label class="f">
+                <span>요청번호 (request_id)</span>
+                <input name="request_id" type="text" aria-label="요청번호" required />
+              </label>
+              <label class="f">
+                <span>업무번호 (task_no)</span>
+                <input name="task_no" type="text" aria-label="업무번호" required />
+              </label>
+            </div>
+            <label class="f">
+              <span>답장 대상 (reply_to) <span class="opt">— 있을 때만</span></span>
+              <input name="reply_to" type="text" aria-label="답장 대상" />
+            </label>
+            <button type="submit" class="primary" id="postBtn">넣기</button>
+          </form>
+
+          <div class="preset-group">
+            <h3>표본 — 허용 확인용</h3>
+            <div class="presets">
+              <button type="button" class="allow" data-preset="obs">허용 관찰</button>
+              <button type="button" class="allow" data-preset="rev">허용 검토</button>
+              <button type="button" class="allow" data-preset="dir">허용 지시</button>
+            </div>
+          </div>
+          <div class="preset-group">
+            <h3>표본 — 거절 확인용</h3>
+            <div class="presets">
+              <button type="button" class="deny" data-preset="rej1">거절 없는종류</button>
+              <button type="button" class="deny" data-preset="rej2">거절 없는수신자</button>
+              <button type="button" class="deny" data-preset="rej3">거절 키모양</button>
+              <button type="button" class="deny" data-preset="rej4">거절 승인표지</button>
+              <button type="button" class="deny" data-preset="rej5">거절 재전송</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>로그아웃</h2>
+          <p class="desc">서버 세션을 끝내고 토큰을 비운 뒤 로그인 화면으로 돌아갑니다.</p>
+          <button type="button" class="ghost-danger" id="logoutBtn">로그아웃</button>
+        </section>
+      </div>
+
+      <!-- 결과 로그 -->
+      <section class="card">
+        <h2>결과 로그</h2>
+        <p class="desc">동작마다 한 줄씩 쌓입니다. 토큰 값은 로그에 남기지 않습니다.</p>
+        <div id="log"><span class="empty">아직 기록 없음</span></div>
+      </section>
+
+      <p class="foot">호출 범위: 로그인 · hq_messages 읽기 · muse_post 넣기 · 로그아웃. 수정·삭제 호출은 없음.</p>
+    </main>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var BASE = "https://tvhdmhhxbgrahddzciug.supabase.co";
+        var APIKEY = "sb_publishable_JZirmPvjCCxfdkIaXgL6Jg_Nn-iBkTu";
+
+        // 토큰은 이 변수(메모리)에만 보관한다. 저장소·쿠키·콘솔에 남기지 않는다.
+        var accessToken = null;
+
+        var loginCard = document.getElementById("loginCard");
+        var loginForm = document.getElementById("loginForm");
+        var loginBtn = document.getElementById("loginBtn");
+        var panel = document.getElementById("panel");
+        var statusChip = document.getElementById("statusChip");
+        var statusText = document.getElementById("statusText");
+        var readBtn = document.getElementById("readBtn");
+        var readMeta = document.getElementById("readMeta");
+        var readTableWrap = document.getElementById("readTableWrap");
+        var postForm = document.getElementById("postForm");
+        var postBtn = document.getElementById("postBtn");
+        var logoutBtn = document.getElementById("logoutBtn");
+        var logEl = document.getElementById("log");
+        var logEmpty = true;
+
+        function nowTime() {
+          var d = new Date();
+          function p(n) { return (n < 10 ? "0" : "") + n; }
+          return p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+        }
+
+        function addLog(action, status, summary) {
+          if (logEmpty) {
+            logEl.textContent = "";
+            logEmpty = false;
+          }
+          var line = document.createElement("div");
+          var t = document.createElement("span");
+          t.className = "t";
+          t.textContent = nowTime() + "  ";
+          line.appendChild(t);
+          line.appendChild(document.createTextNode(
+            action + " · " + status + (summary ? " · " + summary : "")
+          ));
+          logEl.appendChild(line);
+          logEl.scrollTop = logEl.scrollHeight;
+        }
+
+        // 응답 본문을 짧은 요약 문자열로 줄인다. 로그인 응답에는 쓰지 않는다(토큰 포함).
+        function summarize(text) {
+          if (!text) return "응답 본문 없음";
+          var s = text.replace(/\s+/g, " ").trim();
+          if (s.length > 220) s = s.slice(0, 220) + "…";
+          return s;
+        }
+
+        function setLoggedIn(on) {
+          if (on) {
+            loginCard.classList.add("hidden");
+            panel.classList.remove("hidden");
+            statusChip.classList.add("on");
+            statusText.textContent = "로그인됨";
+          } else {
+            panel.classList.add("hidden");
+            loginCard.classList.remove("hidden");
+            statusChip.classList.remove("on");
+            statusText.textContent = "로그아웃 상태";
+            readMeta.classList.add("hidden");
+            readMeta.textContent = "";
+            readTableWrap.textContent = "";
+          }
+        }
+
+        // ---------- 로그인 ----------
+        loginForm.addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          var email = loginForm.elements.email.value.trim();
+          var password = loginForm.elements.password.value;
+          // 제출 즉시 비밀번호 칸을 비운다.
+          loginForm.elements.password.value = "";
+          if (!email || !password) {
+            addLog("로그인", "전송 안 함", "이메일 또는 비밀번호가 비어 있음");
+            return;
+          }
+          loginBtn.disabled = true;
+          fetch(BASE + "/auth/v1/token?grant_type=password", {
+            method: "POST",
+            headers: {
+              "apikey": APIKEY,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ email: email, password: password })
+          }).then(function (res) {
+            return res.text().then(function (text) {
+              if (res.ok) {
+                var data = null;
+                try { data = JSON.parse(text); } catch (e) { data = null; }
+                if (data && data.access_token) {
+                  accessToken = data.access_token;
+                  setLoggedIn(true);
+                  addLog("로그인", "성공 · HTTP " + res.status, "");
+                } else {
+                  addLog("로그인", "실패 · HTTP " + res.status, "토큰이 응답에 없음");
+                }
+              } else {
+                var msg = "";
+                try {
+                  var err = JSON.parse(text);
+                  msg = err.msg || err.message || err.error_description || err.error || "";
+                } catch (e) { msg = ""; }
+                addLog("로그인", "실패 · HTTP " + res.status, msg);
+              }
+            });
+          }).catch(function () {
+            addLog("로그인", "실패 · 네트워크 오류", "서버에 닿지 않음");
+          }).then(function () {
+            loginBtn.disabled = false;
+          });
+        });
+
+        // ---------- 읽기 확인 ----------
+        // 종류 열은 따로 없으므로 주제 앞부분의 "[종류]" 표기에서 읽는다. 없으면 null.
+        function kindFromTopic(topic) {
+          if (typeof topic !== "string") return null;
+          var m = topic.match(/^\s*\[([^\]]+)\]/);
+          return m ? m[1] : null;
+        }
+
+        function renderRows(rows) {
+          readTableWrap.textContent = "";
+          if (!rows.length) return;
+          var table = document.createElement("table");
+          table.className = "rows";
+          var thead = document.createElement("thead");
+          var htr = document.createElement("tr");
+          ["번호", "종류", "수신자", "주제"].forEach(function (h) {
+            var th = document.createElement("th");
+            th.textContent = h;
+            htr.appendChild(th);
+          });
+          thead.appendChild(htr);
+          table.appendChild(thead);
+          var tbody = document.createElement("tbody");
+          rows.forEach(function (r) {
+            var tr = document.createElement("tr");
+            var cells = [
+              { v: r.id, cls: "id" },
+              { v: kindFromTopic(r.topic), cls: "" },
+              { v: r.to_actor, cls: "" },
+              { v: r.topic, cls: "" }
+            ];
+            cells.forEach(function (c) {
+              var td = document.createElement("td");
+              if (c.cls) td.className = c.cls;
+              td.textContent = (c.v === null || c.v === undefined || c.v === "") ? "—" : String(c.v);
+              tr.appendChild(td);
+            });
+            tbody.appendChild(tr);
+          });
+          table.appendChild(tbody);
+          readTableWrap.appendChild(table);
+        }
+
+        function doRead(url) {
+          return fetch(url, {
+            method: "GET",
+            headers: {
+              "apikey": APIKEY,
+              "Authorization": "Bearer " + accessToken,
+              "Prefer": "count=exact"
+            }
+          }).then(function (res) {
+            return res.text().then(function (text) {
+              return { res: res, text: text };
+            });
+          });
+        }
+
+        readBtn.addEventListener("click", function () {
+          if (!accessToken) return;
+          readBtn.disabled = true;
+          var url = BASE + "/rest/v1/hq_messages?select=*&limit=5&order=id.desc";
+          doRead(url).then(function (r) {
+            var res = r.res, text = r.text;
+            if (res.ok) {
+              var rows = [];
+              try { rows = JSON.parse(text); } catch (e) { rows = []; }
+              if (!Array.isArray(rows)) rows = [];
+              var total = null;
+              var cr = res.headers.get("content-range");
+              if (cr && cr.indexOf("/") >= 0) {
+                var tail = cr.split("/")[1];
+                if (tail && tail !== "*") total = tail;
+              }
+              readMeta.classList.remove("hidden");
+              readMeta.textContent = "총 " + (total !== null ? total : rows.length) + "건 · 최근 " + rows.length + "건 표시";
+              renderRows(rows);
+              addLog("읽기 확인", "HTTP " + res.status, "총 " + (total !== null ? total : rows.length) + "건 중 " + rows.length + "건 표시");
+            } else {
+              addLog("읽기 확인", "HTTP " + res.status, summarize(text));
+            }
+          }).catch(function () {
+            addLog("읽기 확인", "네트워크 오류", "서버에 닿지 않음");
+          }).then(function () {
+            readBtn.disabled = false;
+          });
+        });
+
+        // ---------- 넣기 ----------
+        postForm.addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          if (!accessToken) return;
+          var f = postForm.elements;
+          var payload = {
+            p_request_id: f.request_id.value.trim(),
+            p_kind: f.kind.value.trim(),
+            p_to_actor: f.to_actor.value.trim(),
+            p_topic: f.topic.value.trim(),
+            p_body: f.body.value,
+            p_task_no: f.task_no.value.trim()
+          };
+          if (!payload.p_request_id || !payload.p_kind || !payload.p_to_actor || !payload.p_topic || !payload.p_body.trim() || !payload.p_task_no) {
+            addLog("넣기", "전송 안 함", "필수 항목이 비어 있음");
+            return;
+          }
+          var replyTo = f.reply_to.value.trim();
+          if (replyTo !== "") {
+            var replyNum = Number(replyTo);
+            payload.p_reply_to = isNaN(replyNum) ? replyTo : replyNum;
+          }
+          postBtn.disabled = true;
+          fetch(BASE + "/rest/v1/rpc/muse_post", {
+            method: "POST",
+            headers: {
+              "apikey": APIKEY,
+              "Authorization": "Bearer " + accessToken,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+          }).then(function (res) {
+            return res.text().then(function (text) {
+              addLog("넣기 (" + payload.p_request_id + ")", "HTTP " + res.status, summarize(text));
+            });
+          }).catch(function () {
+            addLog("넣기 (" + payload.p_request_id + ")", "네트워크 오류", "서버에 닿지 않음");
+          }).then(function () {
+            postBtn.disabled = false;
+          });
+        });
+
+        // ---------- 표본 프리셋 ----------
+        var BASE_SAMPLE = {
+          kind: "관찰",
+          to_actor: "실장",
+          topic: "운영 시험 표본",
+          body: "표본입니다. 운영 시험 허용 확인용 관찰 글입니다.",
+          request_id: "실계정적용-시험-관찰1",
+          task_no: "실계정적용"
+        };
+        function sample(overrides) {
+          var o = {};
+          for (var k in BASE_SAMPLE) o[k] = BASE_SAMPLE[k];
+          for (var k2 in overrides) o[k2] = overrides[k2];
+          return o;
+        }
+        var PRESETS = {
+          obs: sample({}),
+          rev: sample({
+            kind: "검토",
+            body: "표본입니다. 운영 시험 허용 확인용 검토 글입니다.",
+            request_id: "실계정적용-시험-검토1"
+          }),
+          dir: sample({
+            kind: "지시",
+            body: "표본입니다. 운영 시험 허용 확인용 지시 글입니다.",
+            request_id: "실계정적용-시험-지시1"
+          }),
+          rej1: sample({ kind: "없는종류", request_id: "실계정적용-시험-거절1" }),
+          rej2: sample({ to_actor: "없는수신자", request_id: "실계정적용-시험-거절2" }),
+          rej3: sample({
+            body: "표본입니다. 키 모양 문자열 시험입니다. sk-FAKESAMPLE0000000000000000",
+            request_id: "실계정적용-시험-거절3"
+          }),
+          rej4: sample({
+            body: "표본입니다. 대표님 승인 표지 시험 글입니다.",
+            request_id: "실계정적용-시험-거절4"
+          }),
+          rej5: sample({})
+        };
+        var PRESET_NAMES = {
+          obs: "허용 관찰", rev: "허용 검토", dir: "허용 지시",
+          rej1: "거절 없는종류", rej2: "거절 없는수신자", rej3: "거절 키모양",
+          rej4: "거절 승인표지", rej5: "거절 재전송"
+        };
+        var presetBtns = document.querySelectorAll("[data-preset]");
+        for (var i = 0; i < presetBtns.length; i++) {
+          presetBtns[i].addEventListener("click", function () {
+            var key = this.getAttribute("data-preset");
+            var p = PRESETS[key];
+            if (!p) return;
+            var f = postForm.elements;
+            f.kind.value = p.kind;
+            f.to_actor.value = p.to_actor;
+            f.topic.value = p.topic;
+            f.body.value = p.body;
+            f.request_id.value = p.request_id;
+            f.task_no.value = p.task_no;
+            f.reply_to.value = "";
+            addLog("표본 채우기", PRESET_NAMES[key], "요청번호 " + p.request_id);
+            postForm.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        }
+
+        // ---------- 로그아웃 ----------
+        logoutBtn.addEventListener("click", function () {
+          if (!accessToken) return;
+          logoutBtn.disabled = true;
+          fetch(BASE + "/auth/v1/logout", {
+            method: "POST",
+            headers: {
+              "apikey": APIKEY,
+              "Authorization": "Bearer " + accessToken
+            }
+          }).then(function (res) {
+            addLog("로그아웃", "HTTP " + res.status, res.ok ? "세션 종료" : "서버 응답 확인 필요 — 토큰은 비움");
+          }).catch(function () {
+            addLog("로그아웃", "네트워크 오류", "토큰은 비움");
+          }).then(function () {
+            accessToken = null;
+            setLoggedIn(false);
+            logoutBtn.disabled = false;
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
